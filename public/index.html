@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EZ - Instant File Share</title>
+<style>
+body { background:#111; color:white; font-family:Poppins,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+.container { text-align:center; padding:40px; border-radius:20px; background: rgba(30,30,30,0.85); box-shadow:0 0 40px rgba(255,200,50,0.5);}
+h1 { font-size:2.5rem; color:gold; text-shadow:0 0 10px gold;}
+input[type=file] { margin:20px 0; padding:12px; border:2px dashed gold; border-radius:15px; background:rgba(255,255,255,0.05);}
+button { background:gold; color:black; font-weight:bold; padding:12px 30px; border:none; border-radius:30px; cursor:pointer; transition:0.3s;}
+button:hover { background:white; transform:scale(1.1);}
+.link-box { margin-top:20px; padding:15px; background:#111; border-radius:10px; box-shadow:0 0 15px rgba(255,215,0,0.5);}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>⚡ EZ Uploader ⚡</h1>
+<input type="file" id="fileUpload"><br>
+<button onclick="uploadFile()">Upload & Get Link</button>
+<div class="link-box" id="linkBox" style="display:none;">
+<p>Your instant download link:</p>
+<input type="text" id="downloadLink" style="width:90%;padding:8px;" readonly>
+</div>
+</div>
+
+<script>
+const BACKEND_URL = "https://YOUR-LIVE-BACKEND-URL"; // <-- Replace with deployed backend URL
+
+async function uploadFile() {
+  const fileInput = document.getElementById("fileUpload");
+  if (!fileInput.files.length) return alert("Select a file!");
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/upload`, { method:"POST", body:formData });
+    const data = await response.json();
+
+    document.getElementById("linkBox").style.display = "block";
+    document.getElementById("downloadLink").value = data.url;
+  } catch (err) {
+    alert("Upload failed. Make sure backend is online!");
+  }
+}
+</script>
+</body>
+</html>
